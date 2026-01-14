@@ -1,0 +1,59 @@
+{
+  "name": "maserati-quiz-app",
+  "version": "1.0.0",
+  "description": "MASERATI Heritage Quiz - iOS/Android 앱",
+  "main": "index.html",
+  "scripts": {
+    "start": "electron .",
+    "build": "electron-builder",
+    "build:ios": "npx cap sync ios && npx cap open ios",
+    "build:android": "npx cap sync android && npx cap open android",
+    "sync": "npx cap sync",
+    "sync:ios": "npx cap sync ios",
+    "sync:android": "npx cap sync android",
+    "ios": "npx cap open ios",
+    "android": "npx cap open android",
+    "init:ios": "npx cap add ios && npx cap sync ios",
+    "init:android": "npx cap add android && npx cap sync android"
+  },
+  "build": {
+    "appId": "com.maserati.quiz",
+    "productName": "MASERATI Quiz",
+    "directories": {
+      "output": "dist"
+    },
+    "files": [
+      "**/*",
+      "!node_modules/**/*"
+    ],
+    "win": {
+      "target": "nsis",
+      "icon": "assets/icons/icon.ico"
+    },
+    "mac": {
+      "target": "dmg",
+      "icon": "assets/icons/icon.icns"
+    },
+    "linux": {
+      "target": "AppImage",
+      "icon": "assets/icons/icon.png"
+    }
+  },
+  "keywords": [
+    "quiz",
+    "maserati"
+  ],
+  "author": "MASERATI",
+  "license": "MIT",
+  "devDependencies": {
+    "electron": "^27.0.0",
+    "electron-builder": "^24.6.4"
+  },
+  "dependencies": {
+    "@capacitor/core": "^5.5.0",
+    "@capacitor/ios": "^5.5.0",
+    "@capacitor/android": "^5.5.0",
+    "@capacitor/splash-screen": "^5.0.6",
+    "@capacitor/app": "^5.0.6"
+  }
+}

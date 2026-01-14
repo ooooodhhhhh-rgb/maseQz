@@ -1,0 +1,750 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <meta name="description" content="MASERATI Heritage Quiz - 마세라티 퀴즈">
+    <meta name="theme-color" content="#000000">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black">
+    <meta name="apple-mobile-web-app-title" content="Maserati Quiz">
+    <link rel="manifest" href="manifest.json">
+    <link rel="apple-touch-icon" href="assets/icons/icon-192.png">
+    <link rel="apple-touch-icon" sizes="192x192" href="assets/icons/icon-192.png">
+    <link rel="apple-touch-icon" sizes="512x512" href="assets/icons/icon-512.png">
+    <title>MASERATI HERITAGE QUIZ</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Arial', 'Helvetica', sans-serif;
+            background: #000;
+            color: #fff;
+            min-height: 100vh;
+            overflow-x: hidden;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        /* Maserati 로고 */
+        .maserati-logo {
+            position: absolute;
+            top: 30px;
+            left: 30px;
+            width: 80px;
+            height: 80px;
+            z-index: 10;
+        }
+
+        .maserati-logo svg {
+            width: 100%;
+            height: 100%;
+            fill: #fff;
+        }
+
+        /* 시작 화면 */
+        .start-screen {
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            background: #000;
+            cursor: pointer;
+            position: relative;
+        }
+
+        .start-screen.hide {
+            display: none;
+        }
+
+        .trident-logo {
+            width: 200px;
+            height: 200px;
+            margin-bottom: 40px;
+            animation: glow 2s ease-in-out infinite alternate;
+        }
+
+        @keyframes glow {
+            from {
+                filter: drop-shadow(0 0 20px rgba(255, 255, 255, 0.5));
+            }
+            to {
+                filter: drop-shadow(0 0 40px rgba(255, 255, 255, 0.8));
+            }
+        }
+
+        .start-title {
+            font-size: 3rem;
+            font-weight: bold;
+            margin-bottom: 20px;
+            letter-spacing: 3px;
+        }
+
+        .start-subtitle {
+            font-size: 1.2rem;
+            color: #ccc;
+            letter-spacing: 2px;
+        }
+
+        /* 퀴즈 화면 */
+        .quiz-screen {
+            display: none;
+            min-height: 100vh;
+            padding: 120px 40px 40px;
+            position: relative;
+        }
+
+        .quiz-screen.show {
+            display: block;
+        }
+
+        .quiz-content {
+            max-width: 1200px;
+            margin: 0 auto;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 60px;
+            align-items: center;
+        }
+
+        .quiz-image-container {
+            width: 100%;
+            height: 500px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: #111;
+            border-radius: 10px;
+            overflow: hidden;
+            position: relative;
+        }
+
+        .quiz-image {
+            max-width: 100%;
+            max-height: 100%;
+            object-fit: contain;
+        }
+
+        /* 오디오 컨트롤 */
+        .audio-control-container {
+            position: absolute;
+            bottom: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 90%;
+            max-width: 400px;
+            background: rgba(0, 0, 0, 0.8);
+            border-radius: 25px;
+            padding: 15px 20px;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .audio-btn {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: #fff;
+            border: none;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #000;
+            font-size: 18px;
+            transition: all 0.3s ease;
+            flex-shrink: 0;
+        }
+
+        .audio-btn:hover {
+            background: #ccc;
+            transform: scale(1.1);
+        }
+
+        .audio-btn:active {
+            transform: scale(0.95);
+        }
+
+        .audio-btn.playing {
+            background: #ff4444;
+            color: #fff;
+        }
+
+        .audio-progress-container {
+            flex: 1;
+            height: 4px;
+            background: #333;
+            border-radius: 2px;
+            position: relative;
+            cursor: pointer;
+        }
+
+        .audio-progress-bar {
+            height: 100%;
+            background: #fff;
+            border-radius: 2px;
+            width: 0%;
+            transition: width 0.1s linear;
+        }
+
+        .audio-time {
+            font-size: 0.9rem;
+            color: #ccc;
+            min-width: 80px;
+            text-align: right;
+        }
+
+        .quiz-question-container {
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+
+        .question-number {
+            font-size: 1.5rem;
+            color: #999;
+            margin-bottom: 30px;
+            font-weight: 300;
+        }
+
+        .question-text {
+            font-size: 1.8rem;
+            line-height: 1.6;
+            margin-bottom: 50px;
+            color: #fff;
+        }
+
+        .answer-buttons {
+            display: flex;
+            gap: 20px;
+        }
+
+        .answer-btn {
+            flex: 1;
+            padding: 20px 40px;
+            font-size: 1.3rem;
+            font-weight: bold;
+            background: transparent;
+            color: #fff;
+            border: 2px solid #fff;
+            border-radius: 5px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .answer-btn:hover {
+            background: #fff;
+            color: #000;
+            transform: translateY(-2px);
+        }
+
+        .answer-btn:active {
+            transform: translateY(0);
+        }
+
+        .answer-btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        /* 완료 화면 */
+        .result-screen {
+            display: none;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            text-align: center;
+            padding: 40px;
+        }
+
+        .result-screen.show {
+            display: flex;
+        }
+
+        .congratulations {
+            font-size: 4rem;
+            font-weight: bold;
+            margin-bottom: 40px;
+            color: #fff;
+        }
+
+        .result-score {
+            font-size: 2rem;
+            margin-bottom: 30px;
+            color: #fff;
+        }
+
+        .result-message {
+            font-size: 1.3rem;
+            line-height: 1.8;
+            color: #ccc;
+            max-width: 600px;
+            margin-bottom: 50px;
+        }
+
+        .restart-btn {
+            padding: 15px 40px;
+            font-size: 1.2rem;
+            font-weight: bold;
+            background: transparent;
+            color: #fff;
+            border: 2px solid #fff;
+            border-radius: 5px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .restart-btn:hover {
+            background: #fff;
+            color: #000;
+        }
+
+        /* 반응형 디자인 */
+        @media (max-width: 1024px) {
+            .quiz-content {
+                grid-template-columns: 1fr;
+                gap: 40px;
+            }
+
+            .quiz-image-container {
+                height: 400px;
+            }
+
+            .question-text {
+                font-size: 1.5rem;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .maserati-logo {
+                top: 20px;
+                left: 20px;
+                width: 60px;
+                height: 60px;
+            }
+
+            .start-title {
+                font-size: 2rem;
+            }
+
+            .start-subtitle {
+                font-size: 1rem;
+            }
+
+            .trident-logo {
+                width: 150px;
+                height: 150px;
+            }
+
+            .quiz-screen {
+                padding: 100px 20px 20px;
+            }
+
+            .quiz-image-container {
+                height: 300px;
+            }
+
+            .question-number {
+                font-size: 1.2rem;
+            }
+
+            .question-text {
+                font-size: 1.3rem;
+                margin-bottom: 30px;
+            }
+
+            .answer-buttons {
+                flex-direction: column;
+            }
+
+            .answer-btn {
+                width: 100%;
+            }
+
+            .congratulations {
+                font-size: 2.5rem;
+            }
+
+            .result-score {
+                font-size: 1.5rem;
+            }
+
+            .result-message {
+                font-size: 1.1rem;
+            }
+
+            .audio-control-container {
+                width: 95%;
+                padding: 12px 15px;
+            }
+
+            .audio-btn {
+                width: 35px;
+                height: 35px;
+                font-size: 16px;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .start-title {
+                font-size: 1.5rem;
+            }
+
+            .trident-logo {
+                width: 120px;
+                height: 120px;
+            }
+
+            .question-text {
+                font-size: 1.1rem;
+            }
+
+            .answer-btn {
+                padding: 15px 30px;
+                font-size: 1.1rem;
+            }
+
+            .congratulations {
+                font-size: 2rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Maserati 로고 -->
+    <div class="maserati-logo">
+        <svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+            <path d="M50 10 L30 50 L50 40 L70 50 Z M50 40 L30 90 L50 80 L70 90 Z" stroke="#fff" stroke-width="2" fill="none"/>
+            <circle cx="50" cy="50" r="3" fill="#fff"/>
+        </svg>
+    </div>
+
+    <!-- 시작 화면 -->
+    <div class="start-screen" id="start-screen" onclick="startQuiz()">
+        <div class="trident-logo">
+            <svg viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
+                <path d="M100 20 L60 100 L100 80 L140 100 Z M100 80 L60 180 L100 160 L140 180 Z" stroke="#fff" stroke-width="4" fill="none"/>
+                <circle cx="100" cy="100" r="5" fill="#fff"/>
+            </svg>
+        </div>
+        <div class="start-title">MASERATI QUIZ</div>
+        <div class="start-subtitle">- Tap to Start -</div>
+    </div>
+
+    <!-- 퀴즈 화면 -->
+    <div class="quiz-screen" id="quiz-screen">
+        <div class="quiz-content">
+            <div class="quiz-image-container">
+                <img id="quiz-image" class="quiz-image" src="" alt="Quiz Image">
+                <!-- 오디오 컨트롤 -->
+                <div class="audio-control-container" id="audio-control-container" style="display: none;">
+                    <button class="audio-btn" id="audio-play-btn" onclick="toggleAudio()">
+                        <span id="audio-play-icon">▶</span>
+                    </button>
+                    <div class="audio-progress-container" onclick="seekAudio(event)">
+                        <div class="audio-progress-bar" id="audio-progress-bar"></div>
+                    </div>
+                    <div class="audio-time">
+                        <span id="audio-current-time">0:00</span> / <span id="audio-duration">0:00</span>
+                    </div>
+                </div>
+            </div>
+            <div class="quiz-question-container">
+                <div class="question-number" id="question-number">Q1</div>
+                <div class="question-text" id="question-text"></div>
+                <div class="answer-buttons">
+                    <button class="answer-btn" onclick="selectAnswer(true)">Yes</button>
+                    <button class="answer-btn" onclick="selectAnswer(false)">No</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 완료 화면 -->
+    <div class="result-screen" id="result-screen">
+        <div class="congratulations">축하합니다</div>
+        <div class="result-score" id="result-score"></div>
+        <div class="result-message" id="result-message"></div>
+        <button class="restart-btn" onclick="restartQuiz()">다시 시작</button>
+    </div>
+
+    <!-- 오디오 요소 (숨김) -->
+    <audio id="quiz-audio" preload="auto"></audio>
+
+    <script>
+        // 퀴즈 데이터 (Maserati Heritage Quiz)
+        const quizData = [
+            {
+                image: 'assets/images/neptune_fountain.jpg',
+                audio: 'assets/audio/question1.mp3',
+                question: '마세라티의 심볼인 트라이던트는 이탈리아 볼로냐의 역사적인 피아자 마조레에 있는 넵투누스 분수의 삼지창에서 유래했습니다.',
+                correctAnswer: true
+            },
+            {
+                image: 'assets/images/maserati_110.jpg',
+                audio: 'assets/audio/question2.mp3',
+                question: '이탈리아 모데나에 위치한 프리미엄 자동차 제조사 마세라티는 올해 112주년을 맞이했습니다.',
+                correctAnswer: false  // 110주년이 맞음
+            },
+            {
+                image: 'assets/images/folgore.jpg',
+                audio: 'assets/audio/question3.mp3',
+                question: '마세라티의 고급 순수 전기차 라인업은 \'Folgore\'라는 이름으로, 이탈리아어로 \'번개\'를 의미합니다.',
+                correctAnswer: true
+            },
+            {
+                image: 'assets/images/question4.jpg',
+                audio: 'assets/audio/question4.mp3',
+                question: '마세라티는 1914년 볼로냐에서 설립되었습니다.',
+                correctAnswer: true
+            },
+            {
+                image: 'assets/images/question5.jpg',
+                audio: 'assets/audio/question5.mp3',
+                question: '마세라티의 트라이던트는 넵투누스(포세이돈)의 무기에서 영감을 받았습니다.',
+                correctAnswer: true
+            },
+            {
+                image: 'assets/images/question6.jpg',
+                audio: 'assets/audio/question6.mp3',
+                question: '마세라티는 현재 스텔란티스 그룹의 일부입니다.',
+                correctAnswer: true
+            }
+        ];
+
+        let currentQuestion = 0;
+        let score = 0;
+        let audio = document.getElementById('quiz-audio');
+        let audioControlContainer = document.getElementById('audio-control-container');
+        let audioPlayBtn = document.getElementById('audio-play-btn');
+        let audioPlayIcon = document.getElementById('audio-play-icon');
+        let audioProgressBar = document.getElementById('audio-progress-bar');
+        let audioCurrentTime = document.getElementById('audio-current-time');
+        let audioDuration = document.getElementById('audio-duration');
+
+        // 오디오 이벤트 리스너
+        audio.addEventListener('loadedmetadata', function() {
+            audioDuration.textContent = formatTime(audio.duration);
+        });
+
+        audio.addEventListener('timeupdate', function() {
+            if (audio.duration) {
+                const progress = (audio.currentTime / audio.duration) * 100;
+                audioProgressBar.style.width = progress + '%';
+                audioCurrentTime.textContent = formatTime(audio.currentTime);
+            }
+        });
+
+        audio.addEventListener('ended', function() {
+            audioPlayIcon.textContent = '▶';
+            audioPlayBtn.classList.remove('playing');
+        });
+
+        audio.addEventListener('play', function() {
+            audioPlayIcon.textContent = '⏸';
+            audioPlayBtn.classList.add('playing');
+        });
+
+        audio.addEventListener('pause', function() {
+            audioPlayIcon.textContent = '▶';
+            audioPlayBtn.classList.remove('playing');
+        });
+
+        // 시간 포맷팅
+        function formatTime(seconds) {
+            if (isNaN(seconds)) return '0:00';
+            const mins = Math.floor(seconds / 60);
+            const secs = Math.floor(seconds % 60);
+            return `${mins}:${secs.toString().padStart(2, '0')}`;
+        }
+
+        // 오디오 재생/일시정지
+        function toggleAudio() {
+            if (audio.paused) {
+                audio.play().catch(e => {
+                    console.error('오디오 재생 실패:', e);
+                });
+            } else {
+                audio.pause();
+            }
+        }
+
+        // 오디오 시크
+        function seekAudio(event) {
+            const container = event.currentTarget;
+            const rect = container.getBoundingClientRect();
+            const x = event.clientX - rect.left;
+            const percentage = x / rect.width;
+            audio.currentTime = percentage * audio.duration;
+        }
+
+        // 퀴즈 시작
+        function startQuiz() {
+            document.getElementById('start-screen').classList.add('hide');
+            document.getElementById('quiz-screen').classList.add('show');
+            currentQuestion = 0;
+            score = 0;
+            loadQuestion();
+        }
+
+        // 문제 로드
+        function loadQuestion() {
+            if (currentQuestion >= quizData.length) {
+                showResult();
+                return;
+            }
+
+            const question = quizData[currentQuestion];
+            
+            // 이미지 로드
+            const img = document.getElementById('quiz-image');
+            img.src = question.image;
+            img.onerror = function() {
+                // 이미지가 없을 경우 플레이스홀더
+                this.src = 'data:image/svg+xml,%3Csvg xmlns="http://www.w3.org/2000/svg" width="600" height="400"%3E%3Crect fill="%23111" width="600" height="400"/%3E%3Ctext fill="%23999" font-family="Arial" font-size="24" x="50%25" y="50%25" text-anchor="middle" dy=".3em"%3EQuestion ' + (currentQuestion + 1) + '%3C/text%3E%3C/svg%3E';
+            };
+
+            // 오디오 로드
+            if (question.audio) {
+                audio.src = question.audio;
+                audio.load();
+                audioControlContainer.style.display = 'flex';
+                audio.pause();
+                audio.currentTime = 0;
+                audioPlayIcon.textContent = '▶';
+                audioPlayBtn.classList.remove('playing');
+            } else {
+                audioControlContainer.style.display = 'none';
+            }
+
+            // 질문 표시
+            document.getElementById('question-number').textContent = `Q${currentQuestion + 1}`;
+            document.getElementById('question-text').textContent = question.question;
+
+            // 버튼 활성화
+            const buttons = document.querySelectorAll('.answer-btn');
+            buttons.forEach(btn => {
+                btn.disabled = false;
+                btn.style.opacity = '1';
+            });
+        }
+
+        // 답변 선택
+        function selectAnswer(userAnswer) {
+            const question = quizData[currentQuestion];
+            const isCorrect = question.correctAnswer === userAnswer;
+
+            if (isCorrect) {
+                score++;
+            }
+
+            // 오디오 정지
+            audio.pause();
+
+            // 버튼 비활성화
+            const buttons = document.querySelectorAll('.answer-btn');
+            buttons.forEach(btn => {
+                btn.disabled = true;
+                btn.style.opacity = '0.5';
+            });
+
+            // 다음 문제로
+            currentQuestion++;
+            
+            setTimeout(() => {
+                loadQuestion();
+            }, 800);
+        }
+
+        // 결과 표시
+        function showResult() {
+            document.getElementById('quiz-screen').classList.remove('show');
+            document.getElementById('result-screen').classList.add('show');
+            
+            // 오디오 정지 및 숨김
+            audio.pause();
+            audioControlContainer.style.display = 'none';
+            
+            const resultScore = document.getElementById('result-score');
+            const resultMessage = document.getElementById('result-message');
+            
+            resultScore.textContent = `총 ${quizData.length}문제 중 ${score}문제를 맞추셨습니다!`;
+            resultMessage.textContent = '본 화면을 직원에게 보여주시고 선물을 수령해주세요';
+        }
+
+        // 퀴즈 재시작
+        function restartQuiz() {
+            document.getElementById('result-screen').classList.remove('show');
+            document.getElementById('start-screen').classList.remove('hide');
+            audio.pause();
+            audioControlContainer.style.display = 'none';
+        }
+
+        // 터치/클릭 이벤트
+        document.addEventListener('DOMContentLoaded', function() {
+            // 시작 화면 터치 이벤트
+            const startScreen = document.getElementById('start-screen');
+            startScreen.addEventListener('touchstart', function() {
+                if (!startScreen.classList.contains('hide')) {
+                    startQuiz();
+                }
+            });
+        });
+
+        // Capacitor App 플러그인 초기화 (네이티브 앱용)
+        document.addEventListener('DOMContentLoaded', async () => {
+            // Capacitor가 로드되었는지 확인
+            if (window.Capacitor) {
+                const { App } = await import('@capacitor/app');
+                
+                // 앱이 백그라운드로 갈 때
+                App.addListener('appStateChange', ({ isActive }) => {
+                    if (!isActive) {
+                        // 오디오 일시정지
+                        if (audio && !audio.paused) {
+                            audio.pause();
+                        }
+                    }
+                });
+                
+                // 앱이 포그라운드로 올 때
+                App.addListener('appStateChange', ({ isActive }) => {
+                    if (isActive) {
+                        console.log('앱이 활성화되었습니다');
+                    }
+                });
+            }
+        });
+
+        // Service Worker 등록 (PWA 오프라인 지원 - 웹에서만)
+        if ('serviceWorker' in navigator && !window.Capacitor) {
+            window.addEventListener('load', () => {
+                navigator.serviceWorker.register('./service-worker.js')
+                    .then((registration) => {
+                        console.log('Service Worker 등록 성공:', registration.scope);
+                    })
+                    .catch((error) => {
+                        console.log('Service Worker 등록 실패:', error);
+                    });
+            });
+        }
+
+        // PWA 설치 프롬프트 (선택사항)
+        let deferredPrompt;
+        window.addEventListener('beforeinstallprompt', (e) => {
+            e.preventDefault();
+            deferredPrompt = e;
+        });
+    </script>
+</body>
+</html>
